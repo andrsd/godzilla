@@ -261,3 +261,96 @@ TEST(NonlinearProblemTest, restart_file)
         EXPECT_NEAR(v(1), 3, 1e-10);
     }
 }
+
+TEST(NonlinearProblemTest, set_update_member_fn)
+{
+    struct UpdateListener {
+        std::vector<Int> steps;
+
+        void
+        update(Int step)
+        {
+            this->steps.push_back(step);
+        }
+    };
+
+    TestApp app;
+
+    auto mesh_pars = app.make_parameters<LineMesh>();
+    mesh_pars.set<Int>("nx", 1);
+    auto mesh = MeshFactory::create<LineMesh>(mesh_pars);
+
+    auto prob_pars = app.make_parameters<G1DTestNonlinearProblem>();
+    prob_pars.set<Ref<Mesh>>("mesh", ref(*mesh));
+    G1DTestNonlinearProblem prob(prob_pars);
+
+    UpdateListener listener;
+    prob.set_update(ref(listener), &UpdateListener::update);
+
+    prob.create();
+    prob.run();
+
+    EXPECT_GT(listener.steps.size(), 0);
+    EXPECT_EQ(listener.steps[0], 0);
+}
+
+TEST(NonlinearProblemTest, set_update_lambda)
+{
+    TestApp app;
+
+    auto mesh_pars = app.make_parameters<LineMesh>();
+    mesh_pars.set<Int>("nx", 1);
+    auto mesh = MeshFactory::create<LineMesh>(mesh_pars);
+
+    auto prob_pars = app.make_parameters<G1DTestNonlinearProblem>();
+    prob_pars.set<Ref<Mesh>>("mesh", ref(*mesh));
+    G1DTestNonlinearProblem prob(prob_pars);
+
+    std::vector<Int> steps;
+    prob.set_update([&](Int step) { steps.push_back(step); });
+
+    prob.create();
+    prob.run();
+
+    EXPECT_GT(steps.size(), 0);
+    EXPECT_EQ(steps[0], 0);
+}
+
+TEST(NonlinearProblemTest, set_update_in_callbacks)
+{
+    class CallbackUpdateNLProblem : public G1DTestNonlinearProblem {
+    public:
+        explicit CallbackUpdateNLProblem(const Parameters & pars) : G1DTestNonlinearProblem(pars) {}
+
+        void
+        set_up_callbacks() override
+        {
+            G1DTestNonlinearProblem::set_up_callbacks();
+            set_update(ref(*this), &CallbackUpdateNLProblem::my_update);
+        }
+
+        void
+        my_update(Int step)
+        {
+            this->update_steps.push_back(step);
+        }
+
+        std::vector<Int> update_steps;
+    };
+
+    TestApp app;
+
+    auto mesh_pars = app.make_parameters<LineMesh>();
+    mesh_pars.set<Int>("nx", 1);
+    auto mesh = MeshFactory::create<LineMesh>(mesh_pars);
+
+    auto prob_pars = app.make_parameters<G1DTestNonlinearProblem>();
+    prob_pars.set<Ref<Mesh>>("mesh", ref(*mesh));
+    CallbackUpdateNLProblem prob(prob_pars);
+
+    prob.create();
+    prob.run();
+
+    EXPECT_GT(prob.update_steps.size(), 0);
+    EXPECT_EQ(prob.update_steps[0], 0);
+}

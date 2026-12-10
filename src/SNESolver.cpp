@@ -185,6 +185,13 @@ SNESolver::set_from_options()
 }
 
 void
+SNESolver::set_update(PetscErrorCode (*func)(SNES, Int))
+{
+    CALL_STACK_MSG();
+    PETSC_CHECK(SNESSetUpdate(this->obj_, func));
+}
+
+void
 SNESolver::set_use_matrix_free(bool mf_operator, bool mf)
 {
     CALL_STACK_MSG();

@@ -85,3 +85,40 @@ TEST(SNESolverTest, type)
 
     EXPECT_EQ(snes.get_type(), "newtontr");
 }
+
+namespace {
+
+int snes_update_calls = 0;
+
+PetscErrorCode
+test_snes_update(SNES, Int)
+{
+    snes_update_calls++;
+    return 0;
+}
+
+} // namespace
+
+TEST(SNESolverTest, set_update)
+{
+    TestApp app;
+    TestNLProblem prob;
+    auto comm = app.get_comm();
+
+    SNESolver snes;
+    snes.create(comm);
+
+    Vector r = Vector::create_seq(comm, 2);
+    snes.set_function(r, ref(prob), &TestNLProblem::compute_f);
+
+    Matrix J = Matrix::create_seq_aij(comm, 2, 2, 1);
+    snes.set_jacobian(J, J, ref(prob), &TestNLProblem::compute_jacobian);
+
+    snes_update_calls = 0;
+    snes.set_update(test_snes_update);
+
+    Vector x = r.duplicate();
+    snes.solve(x);
+
+    EXPECT_GT(snes_update_calls, 0);
+}
