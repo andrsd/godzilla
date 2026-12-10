@@ -16,24 +16,57 @@ concept AllocatorFor = requires(A a, std::size_t n, T * p) {
     { a.deallocate(p, n) };
 };
 
+template <typename T>
+struct DefaultAllocator;
+
+template <typename T>
+struct Allocator {
+    virtual ~Allocator() = default;
+    virtual T * allocate(std::size_t n) = 0;
+    virtual void deallocate(T * p, std::size_t n) = 0;
+
+    static Allocator<T> & default_allocator();
+};
+
 /// Ordinary allocator
 template <typename T>
-struct DefaultAllocator {
+struct DefaultAllocator : public Allocator<T> {
+    static DefaultAllocator<T> &
+    get()
+    {
+        static DefaultAllocator<T> instance;
+        return instance;
+    }
+
+    static DefaultAllocator<T> &
+    instance()
+    {
+        return get();
+    }
+
     T *
-    allocate(std::size_t n)
+    allocate(std::size_t n) override
     {
         return static_cast<T *>(::operator new[](n * sizeof(T)));
     }
+
     void
-    deallocate(T * p, std::size_t)
+    deallocate(T * p, std::size_t) override
     {
         ::operator delete[](p);
     }
 };
 
+template <typename T>
+Allocator<T> &
+Allocator<T>::default_allocator()
+{
+    return DefaultAllocator<T>::get();
+}
+
 /// Memory arena allocator
 template <typename T>
-class MemoryArenaAllocator {
+class MemoryArenaAllocator : public Allocator<T> {
 public:
     using value_type = T;
 
@@ -45,13 +78,13 @@ public:
     }
 
     T *
-    allocate(std::size_t n)
+    allocate(std::size_t n) override
     {
         return this->arena_->allocate(n);
     }
 
     void
-    deallocate(T * /* ptr */, std::size_t /* n */)
+    deallocate(T * /* ptr */, std::size_t /* n */) override
     {
         // no-op, arena frees everything at once
     }
