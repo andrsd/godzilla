@@ -410,8 +410,9 @@ TEST(DenseMatrixTest, det4)
     m.set_row(2, { 0, 1, 0, 2 });
     m.set_row(3, { 1, -2, -3, 2 });
     //    EXPECT_EQ(m.det(), 21.);
-    EXPECT_THROW_MSG({ [[maybe_unused]] auto d = determinant(m); },
-                     "Determinant is not implemented for 4x4 matrices, yet");
+    EXPECT_THROW_MSG(
+        { [[maybe_unused]] auto d = determinant(m); },
+        "Determinant is not implemented for 4x4 matrices, yet");
 }
 
 TEST(DenseMatrixTest, lu_decomp)
@@ -1236,4 +1237,100 @@ TEST(DynDenseMatrixTest, inv)
     EXPECT_NEAR(I(3, 1), 0., 1e-8);
     EXPECT_NEAR(I(3, 2), 0., 1e-8);
     EXPECT_NEAR(I(3, 3), 1., 1e-8);
+}
+
+TEST(DynDenseMatrixTest, default_allocator)
+{
+    DynDenseMatrix<Real> m(2, 3);
+    EXPECT_EQ(m.get_allocator(), &DefaultAllocator<Real>::get());
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_ctor)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+    EXPECT_EQ(arena.mark(), 0);
+
+    DynDenseMatrix<Real> m(2, 3, alloc);
+    EXPECT_EQ(arena.mark(), 6);
+    EXPECT_EQ(m.get_allocator(), &alloc);
+
+    m(0, 0) = 42.;
+    EXPECT_DOUBLE_EQ(m(0, 0), 42.);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_ctor_val)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> m(2, 3, 5.0, alloc);
+    EXPECT_EQ(arena.mark(), 6);
+    EXPECT_DOUBLE_EQ(m(0, 0), 5.0);
+    EXPECT_DOUBLE_EQ(m(1, 2), 5.0);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_empty_and_resize)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> m(alloc);
+    EXPECT_EQ(arena.mark(), 0);
+    EXPECT_EQ(m.get_allocator(), &alloc);
+
+    m.resize(3, 4);
+    EXPECT_EQ(arena.mark(), 12);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_copy)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> m(2, 2, 7.0, alloc);
+    EXPECT_EQ(arena.mark(), 4);
+
+    DynDenseMatrix<Real> copy(m);
+    EXPECT_EQ(arena.mark(), 8);
+    EXPECT_EQ(copy.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(copy(0, 0), 7.0);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_move)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> m(2, 2, 8.0, alloc);
+    DynDenseMatrix<Real> moved(std::move(m));
+    EXPECT_EQ(moved.get_allocator(), &alloc);
+    EXPECT_EQ(m.get_allocator(), &DefaultAllocator<Real>::get());
+    EXPECT_EQ(m.get_num_rows(), 0);
+    EXPECT_EQ(m.get_num_cols(), 0);
+    EXPECT_DOUBLE_EQ(moved(0, 0), 8.0);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_assign)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> a(2, 2, 3.0, alloc);
+    DynDenseMatrix<Real> b(2, 2, 9.0, alloc);
+    a = b;
+    EXPECT_DOUBLE_EQ(a(0, 0), 9.0);
+}
+
+TEST(DynDenseMatrixTest, arena_allocator_move_assign)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseMatrix<Real> a;
+    DynDenseMatrix<Real> b(2, 2, 11.0, alloc);
+    a = std::move(b);
+    EXPECT_EQ(a.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(a(0, 0), 11.0);
+    EXPECT_EQ(b.get_allocator(), &DefaultAllocator<Real>::get());
 }

@@ -548,13 +548,45 @@ class DenseVector<T, -1> : public DynDenseMatrix<T> {
 public:
     using value_type = T;
 
-    DenseVector() : DynDenseMatrix<T>() {}
+    DenseVector(Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        DynDenseMatrix<T>(allocator)
+    {
+    }
 
-    explicit DenseVector(Int rows) : DynDenseMatrix<T>(rows, 1) {}
+    explicit DenseVector(Int rows, Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        DynDenseMatrix<T>(rows, 1, allocator)
+    {
+    }
 
-    DenseVector(Int rows, const T & val) : DynDenseMatrix<T>(rows, 1, val) {}
+    DenseVector(Int rows,
+                const T & val,
+                Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        DynDenseMatrix<T>(rows, 1, val, allocator)
+    {
+    }
 
     DenseVector(const DenseVector & other) : DynDenseMatrix<T>(other) {}
+
+    DenseVector(const DenseVector & other, Allocator<T> & allocator) :
+        DynDenseMatrix<T>(other, allocator)
+    {
+    }
+
+    DenseVector(DenseVector && other) noexcept : DynDenseMatrix<T>(std::move(other)) {}
+
+    DenseVector &
+    operator=(const DenseVector & other)
+    {
+        DynDenseMatrix<T>::operator=(other);
+        return *this;
+    }
+
+    DenseVector &
+    operator=(DenseVector && other) noexcept
+    {
+        DynDenseMatrix<T>::operator=(std::move(other));
+        return *this;
+    }
 
     /// Get an entry at location (i) for reading
     ///

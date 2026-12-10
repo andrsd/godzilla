@@ -281,3 +281,113 @@ TEST(Array1DTest, copy)
     EXPECT_NEAR(y[3], -4., 1e-15);
     EXPECT_NEAR(y[4], 5., 1e-15);
 }
+
+TEST(Array1DTest, default_allocator)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+
+    Array1D<Real> arr(comm, 10);
+    EXPECT_EQ(arr.get_allocator(), &DefaultAllocator<Real>::get());
+}
+
+TEST(Array1DTest, arena_allocator_comm_size)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+    EXPECT_EQ(arena.mark(), 0);
+
+    Array1D<Real> arr(comm, 10, alloc);
+    EXPECT_EQ(arena.mark(), 10);
+    EXPECT_EQ(arr.get_allocator(), &alloc);
+
+    arr[0] = 3.14;
+    EXPECT_DOUBLE_EQ(arr[0], 3.14);
+}
+
+TEST(Array1DTest, arena_allocator_size_no_comm)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> arr(5, alloc);
+    EXPECT_EQ(arena.mark(), 5);
+    EXPECT_EQ(arr.get_allocator(), &alloc);
+
+    arr[0] = 10.;
+    EXPECT_DOUBLE_EQ(arr[0], 10.);
+}
+
+TEST(Array1DTest, arena_allocator_rng)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> arr(comm, godzilla::Range(5, 15), alloc);
+    EXPECT_EQ(arena.mark(), 10);
+    EXPECT_EQ(arr.get_allocator(), &alloc);
+
+    arr[5] = 99.;
+    EXPECT_DOUBLE_EQ(arr[5], 99.);
+}
+
+TEST(Array1DTest, arena_allocator_copy)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> a(comm, 4, alloc);
+    a[0] = 7.0;
+    Array1D<Real> b(a);
+    EXPECT_EQ(b.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(b[0], 7.0);
+    b[0] = 8.0;
+    EXPECT_DOUBLE_EQ(a[0], 8.0);
+}
+
+TEST(Array1DTest, arena_allocator_move)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> a(comm, 4, alloc);
+    a[0] = 12.0;
+    Array1D<Real> b(std::move(a));
+    EXPECT_EQ(b.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(b[0], 12.0);
+    EXPECT_FALSE(a);
+    EXPECT_EQ(a.get_allocator(), &DefaultAllocator<Real>::get());
+}
+
+TEST(Array1DTest, arena_allocator_assign)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> a(comm, 3, alloc);
+    a[0] = 1.0;
+    Array1D<Real> b;
+    b = a;
+    EXPECT_EQ(b.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(b[0], 1.0);
+}
+
+TEST(Array1DTest, arena_allocator_move_assign)
+{
+    mpi::Communicator comm(MPI_COMM_WORLD);
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    Array1D<Real> a;
+    Array1D<Real> b(comm, 3, alloc);
+    b[0] = 55.0;
+    a = std::move(b);
+    EXPECT_EQ(a.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(a[0], 55.0);
+    EXPECT_FALSE(b);
+    EXPECT_EQ(b.get_allocator(), &DefaultAllocator<Real>::get());
+}
