@@ -112,6 +112,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla16NonlinearProblem3runEv"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::run()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4NK8godzilla16NonlinearProblem18write_restart_fileER11RestartFile"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::write_restart_file()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla16NonlinearProblem17read_restart_fileERK11RestartFile"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::read_restart_file()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TFv3IntE"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::set_update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TKFv3IntE"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::set_update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEvRR1F"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::set_update()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4NK8godzilla16NonlinearProblem8get_snesEv"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::get_snes()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4NK8godzilla16NonlinearProblem7get_kspEv"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::get_ksp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla16NonlinearProblem17set_ksp_operatorsERK6MatrixRK6Matrix"><code class="docutils literal notranslate"><span class="pre">NonlinearProblem::set_ksp_operators()</span></code></a></li>
@@ -211,6 +214,54 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>file</strong> – File to read restart data from </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TFv3IntE">
+<span id="_CPPv3I0EN8godzilla16NonlinearProblem10set_updateE3RefI1TEM1TFv3IntE"></span><span id="_CPPv2I0EN8godzilla16NonlinearProblem10set_updateE3RefI1TEM1TFv3IntE"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="classgodzilla_1_1_nonlinear_problem_1a75b6f6d8d0c12de4534c55caf42b159f"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_update</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">Ref</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TFv3IntE" title="godzilla::NonlinearProblem::set_update::T"><span class="n"><span class="pre">T</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instance</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TFv3IntE" title="godzilla::NonlinearProblem::set_update::T"><span class="n"><span class="pre">T</span></span></a><span class="p"><span class="pre">::</span></span><span class="p"><span class="pre">*</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">method</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">Int</span></span><span class="p"><span class="pre">)</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TFv3IntE" title="Link to this definition"></a><br /></dt>
+<dd><p>Sets an update member function that is called at the beginning of each iteration of the nonlinear solve. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Template Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>T</strong> – C++ class type </p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>instance</strong> – Instance of class T </p></li>
+<li><p><strong>method</strong> – Member function in class T </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TKFv3IntE">
+<span id="_CPPv3I0EN8godzilla16NonlinearProblem10set_updateE3RefI1TEM1TKFv3IntE"></span><span id="_CPPv2I0EN8godzilla16NonlinearProblem10set_updateE3RefI1TEM1TKFv3IntE"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="classgodzilla_1_1_nonlinear_problem_1a8f577459aec8c3448ab2b2ce07cd0acd"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_update</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">Ref</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TKFv3IntE" title="godzilla::NonlinearProblem::set_update::T"><span class="n"><span class="pre">T</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instance</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TKFv3IntE" title="godzilla::NonlinearProblem::set_update::T"><span class="n"><span class="pre">T</span></span></a><span class="p"><span class="pre">::</span></span><span class="p"><span class="pre">*</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">method</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">Int</span></span><span class="p"><span class="pre">)</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEv3RefI1TEM1TKFv3IntE" title="Link to this definition"></a><br /></dt>
+<dd><p>Sets an update member function that is called at the beginning of each iteration of the nonlinear solve. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Template Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>T</strong> – C++ class type </p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>instance</strong> – Instance of class T </p></li>
+<li><p><strong>method</strong> – Member function in class T </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEvRR1F">
+<span id="_CPPv3I0EN8godzilla16NonlinearProblem10set_updateERR1F"></span><span id="_CPPv2I0EN8godzilla16NonlinearProblem10set_updateERR1F"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">typename</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">F</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="classgodzilla_1_1_nonlinear_problem_1a36df2660d938f64d88cd54b9badd9cf6"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">set_update</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEvRR1F" title="godzilla::NonlinearProblem::set_update::F"><span class="n"><span class="pre">F</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">f</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4I0EN8godzilla16NonlinearProblem10set_updateEvRR1F" title="Link to this definition"></a><br /></dt>
+<dd><p>Sets an update function or callable that is called at the beginning of each iteration of the nonlinear solve. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Template Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>F</strong> – Callable type </p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>f</strong> – Callable object </p>
 </dd>
 </dl>
 </dd></dl>
