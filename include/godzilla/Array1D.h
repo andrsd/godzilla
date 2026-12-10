@@ -8,6 +8,7 @@
 #include "godzilla/Exception.h"
 #include "godzilla/Assert.h"
 #include "godzilla/Math.h"
+#include "godzilla/Allocators.h"
 #include "mpicpp-lite/mpicpp-lite.h"
 #include <petscvec.h>
 #include <cstring>
@@ -29,6 +30,8 @@ private:
         Int ref_count;
         /// Number of entries in the data block
         Int n;
+        /// Allocator
+        Allocator<T> * allocator;
     };
 
 public:
@@ -133,37 +136,76 @@ public:
     };
 
     /// Create an empty array
-    Array1D() : ctrl_(nullptr), first_(0), data_(nullptr) {}
-
-    /// Create an empty array
-    explicit Array1D(mpi::Communicator comm) :
-        comm_(comm),
+    Array1D(Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        comm_(),
+        allocator_(&allocator),
         ctrl_(nullptr),
         first_(0),
         data_(nullptr)
     {
     }
 
-    explicit Array1D(mpi::Communicator comm, Int size) :
+    /// Create an empty array
+    explicit Array1D(mpi::Communicator comm,
+                     Allocator<T> & allocator = Allocator<T>::default_allocator()) :
         comm_(comm),
-        ctrl_(new ControlBlock { 1, size }),
+        allocator_(&allocator),
+        ctrl_(nullptr),
         first_(0),
-        data_(new T[size])
+        data_(nullptr)
     {
     }
 
-    explicit Array1D(mpi::Communicator comm, const Range & rng) :
+    explicit Array1D(mpi::Communicator comm,
+                     Int size,
+                     Allocator<T> & allocator = Allocator<T>::default_allocator()) :
         comm_(comm),
-        ctrl_(new ControlBlock { 1, rng.size() }),
+        allocator_(&allocator),
+        ctrl_(new ControlBlock { 1, size, &allocator }),
+        first_(0),
+        data_(allocator.allocate(size))
+    {
+    }
+
+    explicit Array1D(mpi::Communicator comm,
+                     const Range & rng,
+                     Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        comm_(comm),
+        allocator_(&allocator),
+        ctrl_(new ControlBlock { 1, rng.size(), &allocator }),
         first_(rng.first()),
-        data_(new T[rng.size()])
+        data_(allocator.allocate(rng.size()))
+    {
+    }
+
+    explicit Array1D(Int size, Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        comm_(),
+        allocator_(&allocator),
+        ctrl_(new ControlBlock { 1, size, &allocator }),
+        first_(0),
+        data_(allocator.allocate(size))
+    {
+    }
+
+    explicit Array1D(const Range & rng,
+                     Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        comm_(),
+        allocator_(&allocator),
+        ctrl_(new ControlBlock { 1, rng.size(), &allocator }),
+        first_(rng.first()),
+        data_(allocator.allocate(rng.size()))
     {
     }
 
     ~Array1D() { release(); }
 
     // Copy constructor
-    Array1D(const Array1D & other) : ctrl_(other.ctrl_), first_(other.first_), data_(other.data_)
+    Array1D(const Array1D & other) :
+        comm_(other.comm_),
+        allocator_(other.allocator_),
+        ctrl_(other.ctrl_),
+        first_(other.first_),
+        data_(other.data_)
     {
         if (this->ctrl_)
             ++this->ctrl_->ref_count;
@@ -175,6 +217,8 @@ public:
     {
         if (this != &other) {
             release();
+            this->comm_ = other.comm_;
+            this->allocator_ = other.allocator_;
             this->ctrl_ = other.ctrl_;
             this->first_ = other.first_;
             this->data_ = other.data_;
@@ -186,6 +230,8 @@ public:
 
     // Move constructor
     Array1D(Array1D && other) noexcept :
+        comm_(std::exchange(other.comm_, mpi::Communicator())),
+        allocator_(std::exchange(other.allocator_, &Allocator<T>::default_allocator())),
         ctrl_(std::exchange(other.ctrl_, nullptr)),
         first_(std::exchange(other.first_, 0)),
         data_(std::exchange(other.data_, nullptr))
@@ -198,6 +244,8 @@ public:
     {
         if (this != &other) {
             release();
+            this->comm_ = std::exchange(other.comm_, mpi::Communicator());
+            this->allocator_ = std::exchange(other.allocator_, &Allocator<T>::default_allocator());
             this->ctrl_ = std::exchange(other.ctrl_, nullptr);
             this->first_ = std::exchange(other.first_, 0);
             this->data_ = std::exchange(other.data_, nullptr);
@@ -315,17 +363,31 @@ public:
         return ConstIterator(this, this->ctrl_->n);
     }
 
+    /// Get the allocator
+    ///
+    /// @return The allocator
+    Allocator<T> *
+    get_allocator() const
+    {
+        return this->ctrl_ ? this->ctrl_->allocator : this->allocator_;
+    }
+
 private:
     void
     release()
     {
         if (this->ctrl_ && --this->ctrl_->ref_count == 0) {
+            if (this->data_ != nullptr)
+                this->ctrl_->allocator->deallocate(this->data_, this->ctrl_->n);
             delete this->ctrl_;
-            delete[] this->data_;
+            this->ctrl_ = nullptr;
+            this->data_ = nullptr;
         }
     }
 
     mpi::Communicator comm_;
+    /// Allocator
+    Allocator<T> * allocator_;
     /// Control block
     ControlBlock * ctrl_;
     /// First index
