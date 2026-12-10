@@ -209,6 +209,11 @@ public:
     /// @param x The solution vector
     void solve(Vector & x) const;
 
+    /// Returns the vector where the solution update is stored
+    ///
+    /// @return The solution update vector
+    Vector get_solution_update() const;
+
     /// Gets the reason the KSP iteration was stopped
     ///
     /// @return

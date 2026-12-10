@@ -221,6 +221,18 @@ SNESolver::solve(Vector & x) const
     PETSC_CHECK(SNESSolve(this->obj_, nullptr, x));
 }
 
+Vector
+SNESolver::get_solution_update() const
+{
+    CALL_STACK_MSG();
+    Vec vec = nullptr;
+    PETSC_CHECK(SNESGetSolutionUpdate(this->obj_, &vec));
+    Vector update(vec);
+    if (vec)
+        update.inc_reference();
+    return update;
+}
+
 SNESolver::ConvergedReason
 SNESolver::get_converged_reason() const
 {
