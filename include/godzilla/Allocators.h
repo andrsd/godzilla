@@ -47,13 +47,13 @@ struct DefaultAllocator : public Allocator<T> {
     T *
     allocate(std::size_t n) override
     {
-        return static_cast<T *>(::operator new[](n * sizeof(T)));
+        return new T[n];
     }
 
     void
     deallocate(T * p, std::size_t) override
     {
-        ::operator delete[](p);
+        delete[] p;
     }
 };
 
