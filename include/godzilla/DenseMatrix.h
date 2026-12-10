@@ -7,6 +7,7 @@
 #include "godzilla/Exception.h"
 #include "godzilla/Types.h"
 #include "godzilla/Assert.h"
+#include "godzilla/Allocators.h"
 #include <cstring>
 #include <initializer_list>
 #include <vector>
@@ -752,28 +753,67 @@ class DenseMatrix<T, -1, -1> {
 public:
     using value_type = T;
 
-    DenseMatrix() : rows_(0), cols_(0), values_(nullptr) {}
+    DenseMatrix(Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        allocator_(&allocator),
+        rows_(0),
+        cols_(0),
+        values_(nullptr)
+    {
+    }
 
-    DenseMatrix(Int rows, Int cols) : rows_(rows), cols_(cols), values_(new T[rows * cols]) {}
-
-    DenseMatrix(Int rows, Int cols, const T & val) :
+    DenseMatrix(Int rows, Int cols, Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        allocator_(&allocator),
         rows_(rows),
         cols_(cols),
-        values_(new T[rows * cols])
+        values_(nullptr)
     {
-        set_values(val);
+        if (rows * cols > 0)
+            this->values_ = this->allocator_->allocate(rows * cols);
+    }
+
+    DenseMatrix(Int rows,
+                Int cols,
+                const T & val,
+                Allocator<T> & allocator = Allocator<T>::default_allocator()) :
+        allocator_(&allocator),
+        rows_(rows),
+        cols_(cols),
+        values_(nullptr)
+    {
+        if (rows * cols > 0) {
+            this->values_ = this->allocator_->allocate(rows * cols);
+            set_values(val);
+        }
     }
 
     DenseMatrix(const DenseMatrix & other) :
+        allocator_(other.allocator_),
         rows_(other.rows_),
         cols_(other.cols_),
-        values_(new T[rows_ * cols_])
+        values_(nullptr)
     {
-        for (Int i = 0; i < rows_ * cols_; ++i)
-            this->values_[i] = other.values_[i];
+        if (this->rows_ * this->cols_ > 0) {
+            this->values_ = this->allocator_->allocate(this->rows_ * this->cols_);
+            for (Int i = 0; i < this->rows_ * this->cols_; ++i)
+                this->values_[i] = other.values_[i];
+        }
+    }
+
+    DenseMatrix(const DenseMatrix & other, Allocator<T> & allocator) :
+        allocator_(&allocator),
+        rows_(other.rows_),
+        cols_(other.cols_),
+        values_(nullptr)
+    {
+        if (this->rows_ * this->cols_ > 0) {
+            this->values_ = this->allocator_->allocate(this->rows_ * this->cols_);
+            for (Int i = 0; i < this->rows_ * this->cols_; ++i)
+                this->values_[i] = other.values_[i];
+        }
     }
 
     DenseMatrix(DenseMatrix && other) noexcept :
+        allocator_(other.allocator_),
         rows_(other.rows_),
         cols_(other.cols_),
         values_(other.values_)
@@ -781,6 +821,7 @@ public:
         other.values_ = nullptr;
         other.rows_ = 0;
         other.cols_ = 0;
+        other.allocator_ = &Allocator<T>::default_allocator();
     }
 
     ~DenseMatrix() { release(); }
@@ -790,10 +831,13 @@ public:
     {
         if (this != &other) {
             release();
+            this->allocator_ = other.allocator_;
             this->rows_ = other.rows_;
             this->cols_ = other.cols_;
-            this->values_ = new T[rows_ * cols_];
-            std::memcpy(this->values_, other.values_, rows_ * cols_ * sizeof(T));
+            if (this->rows_ * this->cols_ > 0) {
+                this->values_ = this->allocator_->allocate(this->rows_ * this->cols_);
+                std::memcpy(this->values_, other.values_, this->rows_ * this->cols_ * sizeof(T));
+            }
         }
         return *this;
     }
@@ -803,12 +847,14 @@ public:
     {
         if (this != &other) {
             release();
+            this->allocator_ = other.allocator_;
             this->rows_ = other.rows_;
             this->cols_ = other.cols_;
             this->values_ = other.values_;
             other.values_ = nullptr;
             other.rows_ = 0;
             other.cols_ = 0;
+            other.allocator_ = &Allocator<T>::default_allocator();
         }
         return *this;
     }
@@ -894,9 +940,12 @@ public:
     {
         if (this->values_ != nullptr)
             release();
-        this->values_ = new T[m * n];
         this->rows_ = m;
         this->cols_ = n;
+        if (m * n > 0)
+            this->values_ = this->allocator_->allocate(m * n);
+        else
+            this->values_ = nullptr;
     }
 
     /// Get entry at specified location for writing
@@ -1479,15 +1528,32 @@ private:
     void
     release()
     {
-        delete[] this->values_;
+        if (this->values_ != nullptr) {
+            this->allocator_->deallocate(this->values_, this->rows_ * this->cols_);
+            this->values_ = nullptr;
+            this->rows_ = 0;
+            this->cols_ = 0;
+        }
     }
 
+    /// Memory allocator
+    Allocator<T> * allocator_;
     /// Number of rows
     Int rows_;
     /// Number of columns
     Int cols_;
     /// Array that stores the matrix entries
     T * values_;
+
+public:
+    /// Get the allocator
+    ///
+    /// @return The allocator
+    Allocator<T> *
+    get_allocator() const
+    {
+        return this->allocator_;
+    }
 
 public:
     static DenseVector<T, -1>
