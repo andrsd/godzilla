@@ -737,3 +737,100 @@ TEST(DynDenseVectorTest, out)
     auto out = testing::internal::GetCapturedStdout();
     EXPECT_THAT(out, HasSubstr("(1, 2, 3)"));
 }
+
+TEST(DynDenseVectorTest, default_allocator)
+{
+    DynDenseVector<Real> v(3);
+    EXPECT_EQ(v.get_allocator(), &DefaultAllocator<Real>::get());
+}
+
+TEST(DynDenseVectorTest, arena_allocator_ctor)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+    EXPECT_EQ(arena.mark(), 0);
+
+    DynDenseVector<Real> v(3, alloc);
+    EXPECT_EQ(arena.mark(), 3);
+    EXPECT_EQ(v.get_allocator(), &alloc);
+
+    v(0) = 1.0;
+    v(1) = 2.0;
+    v(2) = 3.0;
+    EXPECT_DOUBLE_EQ(v(1), 2.0);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_ctor_val)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> v(3, 42.0, alloc);
+    EXPECT_EQ(arena.mark(), 3);
+    EXPECT_DOUBLE_EQ(v(0), 42.0);
+    EXPECT_DOUBLE_EQ(v(2), 42.0);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_empty_and_resize)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> v(alloc);
+    EXPECT_EQ(arena.mark(), 0);
+    EXPECT_EQ(v.get_allocator(), &alloc);
+
+    v.resize(5);
+    EXPECT_EQ(arena.mark(), 5);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_copy)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> v(3, 7.0, alloc);
+    EXPECT_EQ(arena.mark(), 3);
+
+    DynDenseVector<Real> copy(v);
+    EXPECT_EQ(arena.mark(), 6);
+    EXPECT_EQ(copy.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(copy(0), 7.0);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_move)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> v(3, 8.0, alloc);
+    DynDenseVector<Real> moved(std::move(v));
+    EXPECT_EQ(moved.get_allocator(), &alloc);
+    EXPECT_EQ(v.get_allocator(), &DefaultAllocator<Real>::get());
+    EXPECT_EQ(v.size(), 0);
+    EXPECT_DOUBLE_EQ(moved(0), 8.0);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_assign)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> a(3, 1.0, alloc);
+    DynDenseVector<Real> b(3, 9.0, alloc);
+    a = b;
+    EXPECT_DOUBLE_EQ(a(0), 9.0);
+}
+
+TEST(DynDenseVectorTest, arena_allocator_move_assign)
+{
+    MemoryArena<Real> arena(1024);
+    MemoryArenaAllocator<Real> alloc(arena);
+
+    DynDenseVector<Real> a;
+    DynDenseVector<Real> b(3, 11.0, alloc);
+    a = std::move(b);
+    EXPECT_EQ(a.get_allocator(), &alloc);
+    EXPECT_DOUBLE_EQ(a(0), 11.0);
+    EXPECT_EQ(b.get_allocator(), &DefaultAllocator<Real>::get());
+}
