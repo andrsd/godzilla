@@ -122,3 +122,29 @@ TEST(SNESolverTest, set_update)
 
     EXPECT_GT(snes_update_calls, 0);
 }
+
+TEST(SNESolverTest, get_solution_update)
+{
+    TestApp app;
+    TestNLProblem prob;
+    auto comm = app.get_comm();
+
+    SNESolver snes;
+    snes.create(comm);
+
+    auto pre_update = snes.get_solution_update();
+    EXPECT_TRUE(pre_update.is_null());
+
+    Vector r = Vector::create_seq(comm, 2);
+    snes.set_function(r, ref(prob), &TestNLProblem::compute_f);
+
+    Matrix J = Matrix::create_seq_aij(comm, 2, 2, 1);
+    snes.set_jacobian(J, J, ref(prob), &TestNLProblem::compute_jacobian);
+
+    Vector x = r.duplicate();
+    snes.solve(x);
+
+    auto sln_update = snes.get_solution_update();
+    EXPECT_FALSE(sln_update.is_null());
+    EXPECT_EQ(sln_update.get_size(), 2);
+}
