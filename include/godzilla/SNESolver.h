@@ -99,6 +99,12 @@ public:
     /// Sets non-linear solver options from the options database
     void set_from_options();
 
+    /// Sets the general-purpose update function that is called at the beginning of each iteration
+    /// of the nonlinear solve.
+    ///
+    /// @param func The update function
+    void set_update(PetscErrorCode (*func)(SNES, Int));
+
     /// Sets the function evaluation routine and function vector for use by the SNES routines in
     /// solving systems of nonlinear equations.
     ///

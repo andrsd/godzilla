@@ -10,6 +10,7 @@
 #include "godzilla/Preconditioner.h"
 #include "godzilla/SNESolver.h"
 #include "godzilla/String.h"
+#include "godzilla/Delegate.h"
 
 namespace godzilla {
 
@@ -28,6 +29,50 @@ public:
 
     void write_restart_file(RestartFile & file) const override;
     void read_restart_file(const RestartFile & file) override;
+
+    /// Sets an update member function that is called at the beginning of each iteration of the
+    /// nonlinear solve
+    ///
+    /// @tparam T C++ class type
+    /// @param instance Instance of class T
+    /// @param method Member function in class T
+    template <class T>
+    void
+    set_update(Ref<T> instance, void (T::*method)(Int))
+    {
+        this->update_delegate_.bind(instance, method);
+        if (!this->snes_.is_null())
+            this->snes_.set_update(invoke_update_delegate);
+    }
+
+    /// Sets an update member function that is called at the beginning of each iteration of the
+    /// nonlinear solve
+    ///
+    /// @tparam T C++ class type
+    /// @param instance Instance of class T
+    /// @param method Member function in class T
+    template <class T>
+    void
+    set_update(Ref<T> instance, void (T::*method)(Int) const)
+    {
+        this->update_delegate_.bind(instance, method);
+        if (!this->snes_.is_null())
+            this->snes_.set_update(invoke_update_delegate);
+    }
+
+    /// Sets an update function or callable that is called at the beginning of each iteration of the
+    /// nonlinear solve
+    ///
+    /// @tparam F Callable type
+    /// @param f Callable object
+    template <typename F>
+    void
+    set_update(F && f)
+    {
+        this->update_delegate_.bind(std::forward<F>(f));
+        if (!this->snes_.is_null())
+            this->snes_.set_update(invoke_update_delegate);
+    }
 
     /// Get underlying non-linear solver
     const SNESolver & get_snes() const;
@@ -171,9 +216,14 @@ private:
     Real lin_abs_tol_;
     /// Maximum number of iterations for the linear solver
     Int lin_max_iter_;
+    /// Method for updating before NL step
+    Delegate<void(Int it)> update_delegate_;
 
 public:
     static Parameters parameters();
+
+private:
+    static PetscErrorCode invoke_update_delegate(SNES snes, Int step);
 };
 
 } // namespace godzilla

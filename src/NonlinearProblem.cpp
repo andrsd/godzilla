@@ -10,6 +10,22 @@
 
 namespace godzilla {
 
+PetscErrorCode
+NonlinearProblem::invoke_update_delegate(SNES snes, Int step)
+{
+    CALL_STACK_MSG();
+    DM dm = nullptr;
+    PETSC_CHECK(SNESGetDM(snes, &dm));
+    if (dm) {
+        void * ctx = nullptr;
+        PETSC_CHECK(DMGetApplicationContext(dm, &ctx));
+        auto * problem = static_cast<NonlinearProblem *>(ctx);
+        if (problem && problem->update_delegate_)
+            problem->update_delegate_.invoke(step);
+    }
+    return 0;
+}
+
 Parameters
 NonlinearProblem::parameters()
 {
@@ -160,6 +176,8 @@ NonlinearProblem::init()
     this->snes_ = create_sne_solver();
     PETSC_CHECK(SNESGetKSP(this->snes_, this->ksp_));
     this->ksp_.inc_reference();
+    if (this->update_delegate_)
+        this->snes_.set_update(invoke_update_delegate);
 }
 
 void
