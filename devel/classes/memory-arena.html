@@ -99,12 +99,14 @@
 <li class="toctree-l1"><a class="reference internal" href="logger.html">Logger</a></li>
 <li class="toctree-l1"><a class="reference internal" href="matrix.html">Matrix</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">MemoryArena</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#_CPPv4I0EN8godzilla11MemoryArenaE"><code class="docutils literal notranslate"><span class="pre">MemoryArena</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArenaE"><code class="docutils literal notranslate"><span class="pre">MemoryArena</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArena11MemoryArenaENSt6size_tE"><code class="docutils literal notranslate"><span class="pre">MemoryArena::MemoryArena()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tE"><code class="docutils literal notranslate"><span class="pre">MemoryArena::allocate()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tENSt6size_tE"><code class="docutils literal notranslate"><span class="pre">MemoryArena::allocate()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4I0EN8godzilla11MemoryArena8allocateEP1TNSt6size_tE"><code class="docutils literal notranslate"><span class="pre">MemoryArena::allocate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArena5resetEv"><code class="docutils literal notranslate"><span class="pre">MemoryArena::reset()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4NK8godzilla11MemoryArena4markEv"><code class="docutils literal notranslate"><span class="pre">MemoryArena::mark()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N8godzilla11MemoryArena6rewindE6Marker"><code class="docutils literal notranslate"><span class="pre">MemoryArena::rewind()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4NK8godzilla11MemoryArena8capacityEv"><code class="docutils literal notranslate"><span class="pre">MemoryArena::capacity()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -162,39 +164,73 @@
   <section id="memoryarena">
 <h1>MemoryArena<a class="headerlink" href="#memoryarena" title="Link to this heading"></a></h1>
 <dl class="cpp class">
-<dt class="sig sig-object cpp" id="_CPPv4I0EN8godzilla11MemoryArenaE">
-<span id="_CPPv3I0EN8godzilla11MemoryArenaE"></span><span id="_CPPv2I0EN8godzilla11MemoryArenaE"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">typename</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="classgodzilla_1_1_memory_arena"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MemoryArena</span></span></span><a class="headerlink" href="#_CPPv4I0EN8godzilla11MemoryArenaE" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArenaE">
+<span id="_CPPv3N8godzilla11MemoryArenaE"></span><span id="_CPPv2N8godzilla11MemoryArenaE"></span><span id="godzilla::MemoryArena"></span><span class="target" id="classgodzilla_1_1_memory_arena"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MemoryArena</span></span></span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArenaE" title="Link to this definition"></a><br /></dt>
 <dd><p>Memory arena stores contiguous memory. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArena11MemoryArenaENSt6size_tE">
-<span id="_CPPv3N8godzilla11MemoryArena11MemoryArenaENSt6size_tE"></span><span id="_CPPv2N8godzilla11MemoryArena11MemoryArenaENSt6size_tE"></span><span id="godzilla::MemoryArena::MemoryArena__std::s"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a2e96a77e371c338435093b13c06d044b"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">explicit</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MemoryArena</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">capacity</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena11MemoryArenaENSt6size_tE" title="Link to this definition"></a><br /></dt>
-<dd><p>Create an arena with <code class="docutils literal notranslate"><span class="pre">capacity</span></code> elements. </p>
+<span id="_CPPv3N8godzilla11MemoryArena11MemoryArenaENSt6size_tE"></span><span id="_CPPv2N8godzilla11MemoryArena11MemoryArenaENSt6size_tE"></span><span id="godzilla::MemoryArena::MemoryArena__std::s"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a0dcaa6896790d2cb08e9d9933c5298ef"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">explicit</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MemoryArena</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">capacity</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena11MemoryArenaENSt6size_tE" title="Link to this definition"></a><br /></dt>
+<dd><p>Create an arena with <code class="docutils literal notranslate"><span class="pre">capacity</span></code> bytes. </p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tE">
-<span id="_CPPv3N8godzilla11MemoryArena8allocateENSt6size_tE"></span><span id="_CPPv2N8godzilla11MemoryArena8allocateENSt6size_tE"></span><span id="godzilla::MemoryArena::allocate__std::s"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a5f08d2ffdeff5d11c4f0159661d58eff"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4I0EN8godzilla11MemoryArenaE" title="godzilla::MemoryArena::T"><span class="n"><span class="pre">T</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">allocate</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tE" title="Link to this definition"></a><br /></dt>
-<dd><p>Allocate <code class="docutils literal notranslate"><span class="pre">n</span></code> entries from arena. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tENSt6size_tE">
+<span id="_CPPv3N8godzilla11MemoryArena8allocateENSt6size_tENSt6size_tE"></span><span id="_CPPv2N8godzilla11MemoryArena8allocateENSt6size_tENSt6size_tE"></span><span id="godzilla::MemoryArena::allocate__std::s.std::s"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a19c69852ef7ebb58b8ec6d587fd829e2"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">allocate</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">n_bytes</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">alignment</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">alignof</span></span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">max_align_t</span></span><span class="p"><span class="pre">)</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena8allocateENSt6size_tENSt6size_tE" title="Link to this definition"></a><br /></dt>
+<dd><p>Allocate <code class="docutils literal notranslate"><span class="pre">n_bytes</span></code> from arena with given <code class="docutils literal notranslate"><span class="pre">alignment</span></code></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_bytes</strong> – Number of bytes to allocate </p></li>
+<li><p><strong>alignment</strong> – Required alignment in bytes (must be a power of two) </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to the allocated memory </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4I0EN8godzilla11MemoryArena8allocateEP1TNSt6size_tE">
+<span id="_CPPv3I0EN8godzilla11MemoryArena8allocateENSt6size_tE"></span><span id="_CPPv2I0EN8godzilla11MemoryArena8allocateENSt6size_tE"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">typename</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="classgodzilla_1_1_memory_arena_1a1af46f6b4332326e8b734e75ff63122a"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4I0EN8godzilla11MemoryArena8allocateEP1TNSt6size_tE" title="godzilla::MemoryArena::allocate::T"><span class="n"><span class="pre">T</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">allocate</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4I0EN8godzilla11MemoryArena8allocateEP1TNSt6size_tE" title="Link to this definition"></a><br /></dt>
+<dd><p>Allocate <code class="docutils literal notranslate"><span class="pre">n</span></code> entries of type <code class="docutils literal notranslate"><span class="pre">T</span></code> from arena. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Template Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>T</strong> – Type of elements to allocate </p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>n</strong> – Number of elements to allocate </p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Pointer to the allocated memory </p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArena5resetEv">
-<span id="_CPPv3N8godzilla11MemoryArena5resetEv"></span><span id="_CPPv2N8godzilla11MemoryArena5resetEv"></span><span id="godzilla::MemoryArena::reset"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a83e22c844c978b9962fe73d6827def76"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena5resetEv" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N8godzilla11MemoryArena5resetEv"></span><span id="_CPPv2N8godzilla11MemoryArena5resetEv"></span><span id="godzilla::MemoryArena::reset"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a4b8f8e01291f2eb136ca2990346991e8"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena5resetEv" title="Link to this definition"></a><br /></dt>
 <dd><p>Reset the arena to start allocating from the beginning. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK8godzilla11MemoryArena4markEv">
-<span id="_CPPv3NK8godzilla11MemoryArena4markEv"></span><span id="_CPPv2NK8godzilla11MemoryArena4markEv"></span><span id="godzilla::MemoryArena::markC"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a46a70747e3e4880e64eda9e4f43c784d"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">Marker</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mark</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK8godzilla11MemoryArena4markEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Get marker pointing at the begining of free space in arena. </p>
+<span id="_CPPv3NK8godzilla11MemoryArena4markEv"></span><span id="_CPPv2NK8godzilla11MemoryArena4markEv"></span><span id="godzilla::MemoryArena::markC"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a2dd8e2d9850bd5ab6cfc38530f886be4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">Marker</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mark</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK8godzilla11MemoryArena4markEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Get marker pointing at the beginning of free space in arena. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N8godzilla11MemoryArena6rewindE6Marker">
-<span id="_CPPv3N8godzilla11MemoryArena6rewindE6Marker"></span><span id="_CPPv2N8godzilla11MemoryArena6rewindE6Marker"></span><span id="godzilla::MemoryArena::rewind__Marker"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a463428026f1af4558b2a4bfb14a5ed32"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rewind</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">Marker</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">m</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena6rewindE6Marker" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N8godzilla11MemoryArena6rewindE6Marker"></span><span id="_CPPv2N8godzilla11MemoryArena6rewindE6Marker"></span><span id="godzilla::MemoryArena::rewind__Marker"></span><span class="target" id="classgodzilla_1_1_memory_arena_1ab37522101e3676d571d999bd2f762632"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rewind</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">Marker</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">m</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N8godzilla11MemoryArena6rewindE6Marker" title="Link to this definition"></a><br /></dt>
 <dd><p>Set internal allocation point to marker. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK8godzilla11MemoryArena8capacityEv">
+<span id="_CPPv3NK8godzilla11MemoryArena8capacityEv"></span><span id="_CPPv2NK8godzilla11MemoryArena8capacityEv"></span><span id="godzilla::MemoryArena::capacityC"></span><span class="target" id="classgodzilla_1_1_memory_arena_1a2f1e2bca6400d6296fd7f6c5c926301a"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">capacity</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK8godzilla11MemoryArena8capacityEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Get capacity of the arena in bytes. </p>
 </dd></dl>
 
 </div>
