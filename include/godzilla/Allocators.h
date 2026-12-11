@@ -70,7 +70,7 @@ class MemoryArenaAllocator : public Allocator<T> {
 public:
     using value_type = T;
 
-    explicit MemoryArenaAllocator(MemoryArena<T> & arena) noexcept : arena_(&arena) {}
+    explicit MemoryArenaAllocator(MemoryArena & arena) noexcept : arena_(&arena) {}
 
     template <typename U>
     MemoryArenaAllocator(const MemoryArenaAllocator<U> & other) noexcept : arena_(other.arena_)
@@ -80,7 +80,7 @@ public:
     T *
     allocate(std::size_t n) override
     {
-        return this->arena_->allocate(n);
+        return this->arena_->allocate<T>(n);
     }
 
     void
@@ -89,8 +89,25 @@ public:
         // no-op, arena frees everything at once
     }
 
+    template <typename U>
+    bool
+    operator==(const MemoryArenaAllocator<U> & other) const noexcept
+    {
+        return this->arena_ == other.arena_;
+    }
+
+    template <typename U>
+    bool
+    operator!=(const MemoryArenaAllocator<U> & other) const noexcept
+    {
+        return this->arena_ != other.arena_;
+    }
+
 private:
-    MemoryArena<T> * arena_;
+    template <typename>
+    friend class MemoryArenaAllocator;
+
+    MemoryArena * arena_;
 };
 
 } // namespace godzilla

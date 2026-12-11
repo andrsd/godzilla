@@ -1247,12 +1247,12 @@ TEST(DynDenseMatrixTest, default_allocator)
 
 TEST(DynDenseMatrixTest, arena_allocator_ctor)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
     EXPECT_EQ(arena.mark(), 0);
 
     DynDenseMatrix<Real> m(2, 3, alloc);
-    EXPECT_EQ(arena.mark(), 6);
+    EXPECT_EQ(arena.mark(), 6 * sizeof(Real));
     EXPECT_EQ(m.get_allocator(), &alloc);
 
     m(0, 0) = 42.;
@@ -1261,18 +1261,18 @@ TEST(DynDenseMatrixTest, arena_allocator_ctor)
 
 TEST(DynDenseMatrixTest, arena_allocator_ctor_val)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> m(2, 3, 5.0, alloc);
-    EXPECT_EQ(arena.mark(), 6);
+    EXPECT_EQ(arena.mark(), 6 * sizeof(Real));
     EXPECT_DOUBLE_EQ(m(0, 0), 5.0);
     EXPECT_DOUBLE_EQ(m(1, 2), 5.0);
 }
 
 TEST(DynDenseMatrixTest, arena_allocator_empty_and_resize)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> m(alloc);
@@ -1280,26 +1280,26 @@ TEST(DynDenseMatrixTest, arena_allocator_empty_and_resize)
     EXPECT_EQ(m.get_allocator(), &alloc);
 
     m.resize(3, 4);
-    EXPECT_EQ(arena.mark(), 12);
+    EXPECT_EQ(arena.mark(), 12 * sizeof(Real));
 }
 
 TEST(DynDenseMatrixTest, arena_allocator_copy)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> m(2, 2, 7.0, alloc);
-    EXPECT_EQ(arena.mark(), 4);
+    EXPECT_EQ(arena.mark(), 4 * sizeof(Real));
 
     DynDenseMatrix<Real> copy(m);
-    EXPECT_EQ(arena.mark(), 8);
+    EXPECT_EQ(arena.mark(), 8 * sizeof(Real));
     EXPECT_EQ(copy.get_allocator(), &alloc);
     EXPECT_DOUBLE_EQ(copy(0, 0), 7.0);
 }
 
 TEST(DynDenseMatrixTest, arena_allocator_move)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> m(2, 2, 8.0, alloc);
@@ -1313,7 +1313,7 @@ TEST(DynDenseMatrixTest, arena_allocator_move)
 
 TEST(DynDenseMatrixTest, arena_allocator_assign)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> a(2, 2, 3.0, alloc);
@@ -1324,7 +1324,7 @@ TEST(DynDenseMatrixTest, arena_allocator_assign)
 
 TEST(DynDenseMatrixTest, arena_allocator_move_assign)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     DynDenseMatrix<Real> a;
