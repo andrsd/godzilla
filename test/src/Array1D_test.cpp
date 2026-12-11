@@ -293,12 +293,12 @@ TEST(Array1DTest, default_allocator)
 TEST(Array1DTest, arena_allocator_comm_size)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
     EXPECT_EQ(arena.mark(), 0);
 
     Array1D<Real> arr(comm, 10, alloc);
-    EXPECT_EQ(arena.mark(), 10);
+    EXPECT_EQ(arena.mark(), 10 * sizeof(Real));
     EXPECT_EQ(arr.get_allocator(), &alloc);
 
     arr[0] = 3.14;
@@ -307,11 +307,11 @@ TEST(Array1DTest, arena_allocator_comm_size)
 
 TEST(Array1DTest, arena_allocator_size_no_comm)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> arr(5, alloc);
-    EXPECT_EQ(arena.mark(), 5);
+    EXPECT_EQ(arena.mark(), 5 * sizeof(Real));
     EXPECT_EQ(arr.get_allocator(), &alloc);
 
     arr[0] = 10.;
@@ -321,11 +321,11 @@ TEST(Array1DTest, arena_allocator_size_no_comm)
 TEST(Array1DTest, arena_allocator_rng)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> arr(comm, godzilla::Range(5, 15), alloc);
-    EXPECT_EQ(arena.mark(), 10);
+    EXPECT_EQ(arena.mark(), 10 * sizeof(Real));
     EXPECT_EQ(arr.get_allocator(), &alloc);
 
     arr[5] = 99.;
@@ -335,7 +335,7 @@ TEST(Array1DTest, arena_allocator_rng)
 TEST(Array1DTest, arena_allocator_copy)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> a(comm, 4, alloc);
@@ -350,7 +350,7 @@ TEST(Array1DTest, arena_allocator_copy)
 TEST(Array1DTest, arena_allocator_move)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> a(comm, 4, alloc);
@@ -365,7 +365,7 @@ TEST(Array1DTest, arena_allocator_move)
 TEST(Array1DTest, arena_allocator_assign)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> a(comm, 3, alloc);
@@ -379,7 +379,7 @@ TEST(Array1DTest, arena_allocator_assign)
 TEST(Array1DTest, arena_allocator_move_assign)
 {
     mpi::Communicator comm(MPI_COMM_WORLD);
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array1D<Real> a;

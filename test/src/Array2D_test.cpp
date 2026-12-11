@@ -34,12 +34,12 @@ TEST(Array2DTest, default_allocator)
 
 TEST(Array2DTest, arena_allocator_ctor)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
     EXPECT_EQ(arena.mark(), 0);
 
     Array2D<Real> arr(2, 5, alloc);
-    EXPECT_EQ(arena.mark(), 10);
+    EXPECT_EQ(arena.mark(), 10 * sizeof(Real));
     EXPECT_EQ(arr.get_allocator(), &alloc);
 
     arr(0, 0) = 42.;
@@ -48,7 +48,7 @@ TEST(Array2DTest, arena_allocator_ctor)
 
 TEST(Array2DTest, arena_allocator_empty_and_create)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array2D<Real> arr(alloc);
@@ -56,26 +56,26 @@ TEST(Array2DTest, arena_allocator_empty_and_create)
     EXPECT_EQ(arr.get_allocator(), &alloc);
 
     arr.create(3, 4);
-    EXPECT_EQ(arena.mark(), 12);
+    EXPECT_EQ(arena.mark(), 12 * sizeof(Real));
 }
 
 TEST(Array2DTest, arena_allocator_copy)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array2D<Real> arr(2, 2, alloc);
     arr.set(7.0);
 
     Array2D<Real> copy(arr);
-    EXPECT_EQ(arena.mark(), 8);
+    EXPECT_EQ(arena.mark(), 8 * sizeof(Real));
     EXPECT_EQ(copy.get_allocator(), &alloc);
     EXPECT_DOUBLE_EQ(copy(0, 0), 7.0);
 }
 
 TEST(Array2DTest, arena_allocator_move)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array2D<Real> arr(2, 2, alloc);
@@ -90,7 +90,7 @@ TEST(Array2DTest, arena_allocator_move)
 
 TEST(Array2DTest, arena_allocator_assign)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array2D<Real> a(2, 2, alloc);
@@ -104,7 +104,7 @@ TEST(Array2DTest, arena_allocator_assign)
 
 TEST(Array2DTest, arena_allocator_move_assign)
 {
-    MemoryArena<Real> arena(1024);
+    MemoryArena arena(1024);
     MemoryArenaAllocator<Real> alloc(arena);
 
     Array2D<Real> a;
