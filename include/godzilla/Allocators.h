@@ -4,6 +4,7 @@
 #pragma once
 
 #include "godzilla/MemoryArena.h"
+#include "godzilla/Ref.h"
 #include <concepts>
 #include <type_traits>
 
@@ -71,6 +72,8 @@ public:
     using value_type = T;
 
     explicit MemoryArenaAllocator(MemoryArena & arena) noexcept : arena_(&arena) {}
+
+    explicit MemoryArenaAllocator(Ref<MemoryArena> arena) noexcept : arena_(arena.operator->()) {}
 
     template <typename U>
     MemoryArenaAllocator(const MemoryArenaAllocator<U> & other) noexcept : arena_(other.arena_)
