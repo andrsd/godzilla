@@ -154,6 +154,8 @@ private:
 
     template <typename>
     friend class Ref;
+    template <typename>
+    friend class LateRef;
 };
 
 template <typename T>
